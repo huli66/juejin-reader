@@ -1,5 +1,5 @@
 # 声明命令，就不会检查同名文件了，例如 make test 不会当成
-.PHONY: help setup fmt lint test run build build-linux-arm64 build-linux-amd64
+.PHONY: help setup fmt lint test run build build-web build-linux-arm64 build-linux-amd64
 
 # 直接 make 不指定命令会执行第一条
 # 命令冒号后面写其他命令，表示先执行其他命令
@@ -46,3 +46,9 @@ build-linux-amd64:
 
 # 默认串行执行，make -j3 build-all 最多 3 个并行执行
 build-all: build-linux-arm64 build-linux-amd64
+
+build-web: ## 构建前端资源
+	pnpm --prefix web run build
+
+build-server: build-web ## 构建服务
+	CGO_ENABLED=0 go build -o bin/server ./cmd/server

@@ -16,6 +16,7 @@ import (
 
 	"github.com/huli66/juejin-reader/internal/crawl"
 	"github.com/huli66/juejin-reader/internal/httpapi"
+	"github.com/huli66/juejin-reader/web"
 )
 
 func run() error {
@@ -45,10 +46,22 @@ func run() error {
 		}
 	}()
 
+	// 增加前端资源服务
+	frontend, err := web.Handler()
+	if err != nil {
+		return fmt.Errorf("初始化前端资源: %w", err)
+	}
+
+	// 最外层路由负责分发：API 请求交给原来的 API，其他路径交给前端
+	mux := http.NewServeMux()
+	mux.Handle("/api/", httpapi.NewHandler(reader))
+	mux.Handle("/", frontend)
+
 	// http 到处都要用指针，奇怪
 	srv := &http.Server{
-		Addr:              *addr,
-		Handler:           httpapi.NewHandler(reader),
+		Addr: *addr,
+		// Handler:           httpapi.NewHandler(reader), // 纯后端服务
+		Handler:           mux, // 前后端一起
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
