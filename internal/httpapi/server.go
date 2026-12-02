@@ -49,6 +49,7 @@ func (a *api) listBooks(w http.ResponseWriter, r *http.Request) {
 	books, err := a.reader.ListBooks(r.Context())
 	if err != nil {
 		writeError(w, r, err)
+		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": books})
 }
@@ -103,6 +104,7 @@ func (a *api) search(w http.ResponseWriter, r *http.Request) {
 			// Error 接口就是为了在这种时候直接字符串展示的吗
 			"error": err.Error(),
 		})
+		return
 	}
 
 	sections, err := a.reader.SearchSections(

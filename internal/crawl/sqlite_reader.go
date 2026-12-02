@@ -19,7 +19,7 @@ var ErrNotFound = errors.New("资源不存在")
 type Book struct {
 	ID            string `json:"id"`
 	Title         string `json:"title"`
-	SavedSections int    `json:"saved_sectins"`
+	SavedSections int    `json:"saved_sections"`
 }
 
 // SectionSummary 是目录和搜索结果中的章节信息
@@ -27,7 +27,7 @@ type SectionSummary struct {
 	BookID string `json:"book_id"`
 	ID     string `json:"id"`
 	Index  int    `json:"index"`
-	Title  string `json:"string"`
+	Title  string `json:"title"`
 }
 
 // Section 是包含正文和评论的章节详情
@@ -64,7 +64,7 @@ func OpenSQLiteReader(ctx context.Context, dbPath string) (*SQLiteReader, error)
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	db.SetConnMaxIdleTime(1)
+	db.SetMaxIdleConns(1)
 
 	if err := db.PingContext(ctx); err != nil {
 		_ = db.Close()

@@ -52,7 +52,7 @@ func run() error {
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,
-		IdleTimeout:       60 * time.Second, // 什么意思
+		IdleTimeout:       60 * time.Second, // keep-alive 等待下一次请求的最长时间
 	}
 
 	listener, err := net.Listen("tcp", *addr) // 一般用不上 udp 或其他吗
